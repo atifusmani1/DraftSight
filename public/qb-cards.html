@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NFL QB Cards</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background: #0a0a0a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Arial Black', Arial, sans-serif;
+    overflow: hidden;
+    gap: 32px;
+  }
+
+  /* ── Scene ── */
+  .scene {
+    width: 340px;
+    height: 480px;
+    perspective: 1200px;
+    cursor: pointer;
+    position: relative;
+  }
+
+  /* floating idle animation */
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-10px); }
+  }
+
+  .card-wrapper {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    animation: float 4s ease-in-out infinite;
+    /* will be overridden during flip */
+  }
+
+  /* flip keyframe */
+  @keyframes doFlip {
+    0%   { transform: rotateY(0deg); }
+    50%  { transform: rotateY(90deg); }
+    100% { transform: rotateY(0deg); }
+  }
+
+  .card-wrapper.flipping {
+    animation: doFlip 0.7s ease-in-out forwards;
+  }
+
+  /* ── Shared face styles ── */
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 24px;
+    overflow: hidden;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  /* ─────────────────────────────
+     FRONT FACE
+  ───────────────────────────── */
+  .front {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 24px 20px 20px;
+    position: relative;
+  }
+
+  /* gradient bg */
+  .front::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--grad);
+    z-index: 0;
+  }
+
+  /* jersey number watermark */
+  .jersey-wm {
+    position: absolute;
+    bottom: 60px;
+    left: -10px;
+    font-size: 200px;
+    font-weight: 900;
+    line-height: 1;
+    color: rgba(255,255,255,0.06);
+    z-index: 1;
+    pointer-events: none;
+    user-select: none;
+    letter-spacing: -10px;
+  }
+
+  /* player image */
+  .player-img {
+    position: absolute;
+    right: -10px;
+    bottom: 80px;
+    height: 380px;
+    width: auto;
+    object-fit: contain;
+    object-position: bottom right;
+    z-index: 2;
+    filter: drop-shadow(0 8px 24px rgba(0,0,0,0.5));
+    pointer-events: none;
+  }
+
+  /* text block */
+  .front-text {
+    position: relative;
+    z-index: 3;
+  }
+
+  .team-name {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .player-name {
+    font-size: 22px;
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.1;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+    margin-bottom: 14px;
+  }
+
+  /* stat chips */
+  .chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .chip {
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 5px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .chip-val {
+    font-size: 15px;
+    font-weight: 900;
+    color: #fff;
+    line-height: 1;
+  }
+
+  .chip-lbl {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-top: 2px;
+  }
+
+  /* ─────────────────────────────
+     BACK FACE
+  ───────────────────────────── */
+  .back {
+    background: var(--back-bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 32px 24px;
+    text-align: center;
+  }
+
+  .team-logo-circle {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--back-bg);
+    letter-spacing: 1px;
+    box-shadow: 0 0 30px color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+
+  .back-name {
+    font-size: 38px;
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.05;
+    text-transform: uppercase;
+    letter-spacing: -1px;
+    text-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+
+  .back-hype {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    border-top: 1px solid rgba(255,255,255,0.12);
+    padding-top: 16px;
+    width: 100%;
+  }
+
+  .back-number {
+    font-size: 120px;
+    font-weight: 900;
+    color: rgba(255,255,255,0.05);
+    position: absolute;
+    bottom: -10px;
+    right: 10px;
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* ── Drop shadow glow per card ── */
+  .scene[data-active="0"] { filter: drop-shadow(0 0 32px rgba(255,182,18,0.35)); }
+  .scene[data-active="1"] { filter: drop-shadow(0 0 32px rgba(252,76,2,0.35));  }
+  .scene[data-active="2"] { filter: drop-shadow(0 0 32px rgba(255,60,0,0.35));  }
+
+  /* ── Dot indicators ── */
+  .dots {
+    display: flex;
+    gap: 10px;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #333;
+    transition: background 0.3s, transform 0.3s;
+  }
+
+  .dot.active {
+    background: var(--dot-color, #fff);
+    transform: scale(1.4);
+  }
+</style>
+</head>
+<body>
+
+<div class="scene" id="scene" data-active="0">
+  <div class="card-wrapper" id="cardWrapper">
+    <!-- faces injected by JS -->
+    <div class="face front" id="frontFace"></div>
+    <div class="face back"  id="backFace"></div>
+  </div>
+</div>
+
+<div class="dots" id="dots"></div>
+
+<script>
+const players = [
+  {
+    name:      "Jayden Daniels",
+    nameBack:  "Jayden\nDaniels",
+    team:      "Washington Commanders",
+    teamShort: "WSH",
+    number:    "5",
+    img:       "/images/jayden-daniels.png",
+    hype:      "2024 NFL Offensive Rookie of the Year",
+    stats:     [{ val:"25",   lbl:"TDs"  },
+                { val:"3,568",lbl:"Yards" },
+                { val:"98.7", lbl:"Rating"}],
+    grad:      "linear-gradient(145deg, #5A1414 0%, #3a0d0d 60%, #1a0505 100%)",
+    accent:    "#FFB612",
+    backBg:    "#3a0d0d",
+  },
+  {
+    name:      "Malik Willis",
+    nameBack:  "Malik\nWillis",
+    team:      "Miami Dolphins",
+    teamShort: "MIA",
+    number:    "6",
+    img:       "/images/malik-willis.png",
+    hype:      "Rising Star of the AFC East",
+    stats:     [{ val:"18",   lbl:"TDs"  },
+                { val:"2,841",lbl:"Yards" },
+                { val:"91.4", lbl:"Rating"}],
+    grad:      "linear-gradient(145deg, #005f66 0%, #003d42 60%, #001f22 100%)",
+    accent:    "#FC4C02",
+    backBg:    "#003d42",
+  },
+  {
+    name:      "Shedeur Sanders",
+    nameBack:  "Shedeur\nSanders",
+    team:      "Cleveland Browns",
+    teamShort: "CLE",
+    number:    "2",
+    img:       "/images/shedeur-sanders.png",
+    hype:      "Deion's Son, His Own Legend",
+    stats:     [{ val:"22",   lbl:"TDs"  },
+                { val:"3,104",lbl:"Yards" },
+                { val:"95.2", lbl:"Rating"}],
+    grad:      "linear-gradient(145deg, #311D00 0%, #1e1100 60%, #0d0800 100%)",
+    accent:    "#FF3C00",
+    backBg:    "#1e1100",
+  },
+];
+
+const dotColors = ["#FFB612","#FC4C02","#FF3C00"];
+
+let current    = 0;
+let isFlipping = false;
+let autoTimer  = null;
+
+const scene      = document.getElementById("scene");
+const wrapper    = document.getElementById("cardWrapper");
+const frontFace  = document.getElementById("frontFace");
+const backFace   = document.getElementById("backFace");
+const dotsEl     = document.getElementById("dots");
+
+/* ── Build dot indicators ── */
+players.forEach((_, i) => {
+  const d = document.createElement("div");
+  d.className = "dot" + (i === 0 ? " active" : "");
+  d.style.setProperty("--dot-color", dotColors[i]);
+  dotsEl.appendChild(d);
+});
+
+function getDots() { return dotsEl.querySelectorAll(".dot"); }
+
+/* ── Render a card's content ── */
+function renderCard(idx) {
+  const p = players[idx];
+
+  /* -- CSS vars on faces -- */
+  [frontFace, backFace].forEach(f => {
+    f.style.setProperty("--grad",    p.grad);
+    f.style.setProperty("--accent",  p.accent);
+    f.style.setProperty("--back-bg", p.backBg);
+  });
+
+  /* -- FRONT -- */
+  frontFace.innerHTML = `
+    <div class="jersey-wm">${p.number}</div>
+    <img class="player-img" src="${p.img}" alt="${p.name}" draggable="false"/>
+    <div class="front-text">
+      <div class="team-name">${p.team}</div>
+      <div class="player-name">${p.name}</div>
+      <div class="chips">
+        ${p.stats.map(s => `
+          <div class="chip">
+            <span class="chip-val">${s.val}</span>
+            <span class="chip-lbl">${s.lbl}</span>
+          </div>`).join("")}
+      </div>
+    </div>`;
+
+  /* -- BACK -- */
+  backFace.innerHTML = `
+    <div class="team-logo-circle">${p.teamShort}</div>
+    <div class="back-name">${p.nameBack.replace("\n","<br/>")}</div>
+    <div class="back-hype">${p.hype}</div>
+    <div class="back-number">#${p.number}</div>`;
+
+  /* glow color on scene */
+  scene.dataset.active = idx;
+
+  /* update dots */
+  getDots().forEach((d, i) => {
+    d.classList.toggle("active", i === idx);
+    d.style.setProperty("--dot-color", dotColors[i]);
+  });
+}
+
+/* ── Flip to next card ── */
+function flipToNext() {
+  if (isFlipping) return;
+  isFlipping = true;
+
+  /* pause the float animation while flipping */
+  wrapper.style.animation = "none";
+
+  wrapper.classList.add("flipping");
+
+  /* swap content at the mid-point (90°) */
+  setTimeout(() => {
+    current = (current + 1) % players.length;
+    renderCard(current);
+  }, 350); // half of 700ms
+
+  wrapper.addEventListener("animationend", () => {
+    wrapper.classList.remove("flipping");
+    /* resume float */
+    wrapper.style.animation = "";
+    isFlipping = false;
+    resetTimer();
+  }, { once: true });
+}
+
+/* ── Auto-advance timer ── */
+function resetTimer() {
+  clearTimeout(autoTimer);
+  autoTimer = setTimeout(flipToNext, 4000);
+}
+
+/* ── Init ── */
+renderCard(0);
+resetTimer();
+
+scene.addEventListener("click", () => {
+  clearTimeout(autoTimer);
+  flipToNext();
+});
+</script>
+</body>
+</html>

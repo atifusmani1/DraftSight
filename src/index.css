@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: #0a0a0a;
+  color: #e5e5e5;
+  font-family: "Inter", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0a0a0a;
+}
+::-webkit-scrollbar-thumb {
+  background: #333;
+  border-radius: 4px;
+}
+
+.text-glow-orange {
+  text-shadow: 0 0 40px rgba(255, 107, 43, 0.4), 0 0 80px rgba(255, 107, 43, 0.2);
+}
+
+.glass-card {
+  background: rgba(20, 20, 20, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 154, 68, 0.1);
+  border-radius: 16px;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.glass-card:hover {
+  border-color: rgba(255, 154, 68, 0.3);
+  box-shadow: 0 0 30px rgba(255, 107, 43, 0.08);
+}
+
+.card-glow {
+  box-shadow: 0 0 40px rgba(255, 107, 43, 0.2), 0 0 80px rgba(255, 107, 43, 0.1);
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #ff6b2b, #ff9a44, #ffc266);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+@keyframes pulse-orange {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(255, 107, 43, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(255, 107, 43, 0.7), 0 0 40px rgba(255, 107, 43, 0.3);
+  }
+}
+
+.pulse-glow {
+  animation: pulse-orange 2s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-12px); }
+}
+
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+/* QB Card Carousel animations */
+@keyframes qbFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+
+@keyframes qbFlip {
+  0%   { transform: rotateY(0deg); }
+  50%  { transform: rotateY(90deg); }
+  100% { transform: rotateY(0deg); }
+}
+
+.qb-floating {
+  animation: qbFloat 4s ease-in-out infinite;
+}
+
+.qb-flipping {
+  animation: qbFlip 0.7s ease-in-out forwards !important;
+}
