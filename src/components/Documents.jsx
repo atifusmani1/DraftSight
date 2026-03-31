@@ -30,7 +30,15 @@ function PdfIcon() {
 }
 
 export default function Documents() {
-  const [openIdx, setOpenIdx] = useState(null)
+  const availableIndices = docs.reduce((acc, doc, i) => (doc.available ? [...acc, i] : acc), [])
+  const [openSet, setOpenSet] = useState(new Set(availableIndices))
+
+  const isOpen = (i) => openSet.has(i)
+  const toggle = (i) => setOpenSet((prev) => {
+    const next = new Set(prev)
+    next.has(i) ? next.delete(i) : next.add(i)
+    return next
+  })
 
   return (
     <section id="documents" className="py-24 relative">
@@ -64,10 +72,10 @@ export default function Documents() {
                   {doc.available && (
                     <div className="flex gap-2 shrink-0">
                       <button
-                        onClick={() => setOpenIdx(openIdx === i ? null : i)}
+                        onClick={() => toggle(i)}
                         className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-gray-300 hover:border-orange-500/30 hover:text-orange-400 transition"
                       >
-                        {openIdx === i ? 'Close Preview' : 'Preview'}
+                        {isOpen(i) ? 'Close Preview' : 'Preview'}
                       </button>
                       <a
                         href={doc.file}
@@ -81,7 +89,7 @@ export default function Documents() {
                 </div>
 
                 {/* Expandable PDF preview */}
-                {doc.available && openIdx === i && (
+                {doc.available && isOpen(i) && (
                   <div className="border-t border-white/5">
                     <iframe
                       src={doc.file}
