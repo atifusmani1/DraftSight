@@ -14,8 +14,8 @@ const docs = [
   },
   {
     title: 'Check-in 1 Slides',
-    file: null,
-    available: false,
+    file: '/docs/Check-in-1-slides.pdf',
+    available: true,
   },
 ]
 
